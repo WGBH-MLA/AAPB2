@@ -1,21 +1,23 @@
 $(function() {
-  // whats the path
   let path = new URL(window.location.href).pathname
 
-  // did we already trigger these modals
-  let orr = getCookie("orr_rules_of_use")
-  let nws = getCookie("newsletter")
-  // duh
-  let triggered_orr = false
+  let needsOrr = path.includes("/catalog/") && getCookie("orr_rules_of_use") != "y"
+  let needsNewsletter = getCookie("newsletter") != "y" && $('#newsletter-modal').length > 0
 
-  if(path.includes("/catalog/") && orr != "y"){
+  function showOrr() {
     $('#rules-modal').modal({keyboard: true});
-    triggered_orr = true
   }
-  if(!triggered_orr && nws != "y"){
+
+  if (needsNewsletter) {
+    document.cookie = 'newsletter=y;max-age=15770000;path=/'
+
+    if (needsOrr) {
+      // Wait until the newsletter modal is fully closed, then show ORR
+      $('#newsletter-modal').one('hidden.bs.modal', showOrr);
+    }
     $('#newsletter-modal').modal({keyboard: true});
-    // do cookie here because this one should not require affirmation to stop showing
-    document.cookie = 'newsletter=y;max-age=15770000'
+  } else if (needsOrr) {
+    showOrr();
   }
 });
 
