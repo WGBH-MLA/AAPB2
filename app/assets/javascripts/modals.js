@@ -1,25 +1,32 @@
 $(function() {
-  let path = new URL(window.location.href).pathname
+  const path = window.location.pathname
+  const needsOrr = path.includes("/catalog/") && getCookie("orr_rules_of_use") != "y"
+  const needsNewsletter = getCookie("newsletter") != "y" && $('#newsletter-modal').length > 0
 
-  let needsOrr = path.includes("/catalog/") && getCookie("orr_rules_of_use") != "y"
-  let needsNewsletter = getCookie("newsletter") != "y" && $('#newsletter-modal').length > 0
-
-  function showOrr() {
-    $('#rules-modal').modal({keyboard: true});
-  }
+  const $newsletter = $('#newsletter-modal')
+  const $rules = $('#rules-modal')
+  let newsletterOpen = false
 
   if (needsNewsletter) {
+    newsletterOpen = true
     document.cookie = 'newsletter=y;max-age=15770000;path=/'
 
-    if (needsOrr) {
-      // Wait until the newsletter modal is fully closed, then show ORR
-      $('#newsletter-modal').one('hidden.bs.modal', showOrr);
-    }
-    $('#newsletter-modal').modal({keyboard: true});
+    // Block anything else from opening the rules modal while the newsletter is up
+    $rules.on('show.bs.modal', function (e) {
+      if (newsletterOpen) e.preventDefault()
+    })
+
+    // When the newsletter finishes closing, release the block and show ORR if needed
+    $newsletter.one('hidden.bs.modal', function () {
+      newsletterOpen = false
+      if (needsOrr) $rules.modal('show')
+    })
+
+    $newsletter.modal({ keyboard: true })
   } else if (needsOrr) {
-    showOrr();
+    $rules.modal({ keyboard: true })
   }
-});
+})
 
 function getCookie(cname) {
   let name = cname + "=";
