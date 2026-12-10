@@ -25,7 +25,7 @@ class User
   end
 
   def usa?
-    %w(US PR WS GU MP VI).include?(GeoLocation.country_code(request.remote_ip)) || onsite?
+    %w(US PR AS GU MP VI).include?(GeoLocation.country_code(request.remote_ip)) || onsite?
     # WGBH doesn't actually geocode to USA. No idea why.
   end
 
