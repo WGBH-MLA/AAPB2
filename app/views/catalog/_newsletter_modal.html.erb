@@ -1,4 +1,4 @@
-<% if !cookies['newsletter'] && request.path.exclude?("newsletter") %>
+<% if !cookies['newsletter'] && request.path.exclude?("newsletter") && controller_name != "turnstile" %>
   <div class="modal fade" id="newsletter-modal" tabindex="-1" role="dialog" aria-labelledby="newsletter-modal-title" data-backdrop="static">
     <div class="modal-dialog" role="document">
       <div class="newsletter-modal-content">
