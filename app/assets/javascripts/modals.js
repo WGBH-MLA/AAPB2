@@ -8,6 +8,12 @@ $(function() {
     $('#rules-modal').modal({keyboard: true});
   }
 
+  // Mark as seen when the Donate link is clicked, since the page
+  // navigates away before hidden.bs.modal can fire
+  $('#newsletter-modal a[href="/donate"]').on('click', function () {
+    try { sessionStorage.setItem('newsletter_seen', 'y') } catch (e) {}
+  });
+
   if (needsNewsletter) {
     $('#newsletter-modal').one('hidden.bs.modal', function () {
       try { sessionStorage.setItem('newsletter_seen', 'y') } catch (e) {}
