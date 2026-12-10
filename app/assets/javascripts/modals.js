@@ -2,7 +2,7 @@ $(function() {
   let path = new URL(window.location.href).pathname
 
   let needsOrr = path.includes("/catalog/") && getCookie("orr_rules_of_use") != "y"
-  let needsNewsletter = getCookie("newsletter") != "y" && $('#newsletter-modal').length > 0
+  let needsNewsletter = !newsletterSeenInThisTab() && $('#newsletter-modal').length > 0
 
   function showOrr() {
     $('#rules-modal').modal({keyboard: true});
@@ -10,7 +10,7 @@ $(function() {
 
   if (needsNewsletter) {
     $('#newsletter-modal').one('hidden.bs.modal', function () {
-      document.cookie = 'newsletter=y;max-age=15770000;path=/'
+      try { sessionStorage.setItem('newsletter_seen', 'y') } catch (e) {}
       if (needsOrr) showOrr();
     });
     $('#newsletter-modal').modal({keyboard: true});
@@ -18,6 +18,14 @@ $(function() {
     showOrr();
   }
 });
+
+function newsletterSeenInThisTab() {
+  try {
+    return sessionStorage.getItem('newsletter_seen') === 'y'
+  } catch (e) {
+    return false
+  }
+}
 function getCookie(cname) {
   let name = cname + "=";
   let decodedCookie = decodeURIComponent(document.cookie);
